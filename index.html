@@ -6,8 +6,6 @@
 <meta name="description" content="Class 10 and 12 Science chapters, notes and quizzes for Maharashtra and UP Board.">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>obeyreol.xy</title>
-<meta name="claude:search" content="obeyreol.xy, an educational study website for school students. Read short notes on Maths, Science, English, Social Science and Computer, and try a quick quiz. Graph-paper style with yellow highlighter.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
 /* Layout: graph-paper notebook; hero, subject tabs with notes, quiz */
@@ -33,8 +31,15 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;color:v
 summary{cursor:pointer}details p{color:var(--muted);margin:4px 0 10px}
 a{color:var(--accent)}li p{margin:2px 0 10px}
 </style>
-<main>
+<div id="gate" style="max-width:420px;margin:auto;padding:64px 16px;text-align:center">
+<h1>obeyreol.xy</h1>
+<p>Padhai shuru karne ke liye login karo.</p>
+<button id="login" class="btn">Sign in with Google</button>
+<p id="err" role="alert" style="color:var(--no);margin-top:12px"></p>
+</div>
+<main hidden>
 <div class="logo">obeyreol.xy</div>
+<div class="row" style="margin-top:10px;align-items:center"><span class="muted" id="who"></span><button id="notify">Notification allow karo</button><button id="logout">Logout</button></div>
 <p class="muted" data-t="lang" style="margin:14px 0 4px"></p>
 <div class="row" id="lang"></div>
 <h1 data-t="h"></h1>
@@ -80,6 +85,19 @@ function quiz(){
 }
 $('next').onclick=()=>{if(i>=QZ[cls].length){i=score=0}else i++;picked=null;quiz()};
 draw();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyBaDGAXB6PBMVdQ7J9Q7cQkEgvMB97nCqE",authDomain:"obeyreol.firebaseapp.com",projectId:"obeyreol",storageBucket:"obeyreol.firebasestorage.app",messagingSenderId:"15384272524",appId:"1:15384272524:web:f497d79e223c3ebc6da5a9"});
+const auth=getAuth(app),$=id=>document.getElementById(id);
+$('login').onclick=()=>{$('err').textContent='';signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{$('err').textContent='Login nahi hua: '+e.code})};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{$('gate').hidden=!!u;document.querySelector('main').hidden=!u;$('who').textContent=u?(u.displayName||'Student'):''});
+const nb=$('notify');
+function state(){if(!('Notification' in window)){nb.hidden=true;return}if(Notification.permission==='granted'){nb.textContent='Notification on hai';nb.disabled=true}else if(Notification.permission==='denied'){nb.textContent='Notification block hai';nb.disabled=true}}
+nb.onclick=()=>Notification.requestPermission().then(state);
+state();
 </script>
 
 </html>
