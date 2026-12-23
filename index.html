@@ -51,6 +51,19 @@ a{color:var(--accent)}li p{margin:2px 0 10px}
 <h2 data-t="n"></h2><div id="notes"></div>
 <h2 data-t="quiz"></h2>
 <div class="box"><p class="muted" id="count"></p><h3 id="q"></h3><div id="opts"></div><p id="fb" aria-live="polite"></p><button id="next" hidden></button></div>
+<section id="tools">
+<h2>Study tools</h2>
+<div class="box">
+<p class="muted">Camera, mic aur location sirf button dabane par chalte hain. Photo, awaaz aur location kahin upload ya save nahi hoti.</p>
+<div class="row"><button id="cam">Doubt ki photo</button><button id="mic">Doubt record karo</button><button id="loc">Meri location</button></div>
+<p id="tmsg" role="status" style="margin-top:12px"></p>
+<video id="vid" autoplay playsinline muted hidden style="width:100%;border-radius:8px"></video>
+<button id="snap" hidden>Photo khicho</button>
+<canvas id="pic" hidden style="width:100%;border-radius:8px"></canvas>
+<audio id="aud" controls hidden style="width:100%"></audio>
+<p id="map"></p>
+</div>
+</section>
 <footer>obeyreol.xy · <span data-t="foot"></span></footer>
 </main>
 <script>
@@ -98,6 +111,20 @@ const nb=$('notify');
 function state(){if(!('Notification' in window)){nb.hidden=true;return}if(Notification.permission==='granted'){nb.textContent='Notification on hai';nb.disabled=true}else if(Notification.permission==='denied'){nb.textContent='Notification block hai';nb.disabled=true}}
 nb.onclick=()=>Notification.requestPermission().then(state);
 state();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),say=t=>$('tmsg').textContent=t;
+const fail=e=>say(e&&(e.name==='NotAllowedError'||e.code===1)?'Permission block hai. Address bar ke paas site settings se Allow karo.':'Ye abhi chal nahi paya. Dobara try karo.');
+const stop=s=>s.getTracks().forEach(t=>t.stop());
+let cam=null,rec=null,busy=false;
+function closeCam(){if(cam)stop(cam);cam=null;$('vid').hidden=$('snap').hidden=true;$('cam').textContent='Doubt ki photo'}
+$('cam').onclick=async()=>{if(cam){closeCam();return}if(busy)return;busy=true;try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('vid').srcObject=cam;$('vid').hidden=$('snap').hidden=false;$('pic').hidden=true;$('cam').textContent='Camera band karo';say('')}catch(e){fail(e)}busy=false};
+$('snap').onclick=()=>{const v=$('vid'),c=$('pic');if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.hidden=false;closeCam()};
+$('mic').onclick=async()=>{if(rec){rec.stop();return}if(busy)return;busy=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{stop(s);$('aud').src=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));$('aud').hidden=false;$('mic').textContent='Doubt record karo';say('Recording tayyar hai.');rec=null};rec.start();$('mic').textContent='Recording roko';say('Recording chal rahi hai...')}catch(e){fail(e)}busy=false};
+$('loc').onclick=()=>{if(!navigator.geolocation){fail();return}say('Location dhoondh rahe hain...');navigator.geolocation.getCurrentPosition(p=>{const q=p.coords.latitude+','+p.coords.longitude;say('Location mil gayi.');$('map').innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/library/@'+q+',14z">Aas-paas ki library dekho</a>'},fail,{timeout:15000})};
+$('logout').addEventListener('click',()=>{closeCam();if(rec)rec.stop();$('pic').hidden=$('aud').hidden=true;$('map').innerHTML='';say('')});
+})();
 </script>
 
 </html>
